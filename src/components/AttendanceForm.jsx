@@ -1,127 +1,99 @@
-import { useState } from "react"
-import { markAttendance } from "../services/api"
+import { useState } from "react";
+import { markAttendance } from "../services/api";
 
-function AttendanceForm({ onSuccess }) {
-
+function AttendanceForm() {
   const [form, setForm] = useState({
     employee_id: "",
     date: "",
-    status: "Present"
-  })
-
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState("")
+    status: "Present",
+  });
 
   const handleChange = (e) => {
-    setForm({
-      ...form,
-      [e.target.name]: e.target.value
-    })
-  }
+    setForm({ ...form, [e.target.name]: e.target.value });
+  };
 
   const handleSubmit = async (e) => {
+    e.preventDefault();
 
-    e.preventDefault()
+    await markAttendance(form);
 
-    try {
+    alert("Attendance marked successfully ✅");
 
-      setLoading(true)
-      setError("")
-
-      await markAttendance(form)
-
-      alert("Attendance marked successfully")
-
-      setForm({
-        employee_id: "",
-        date: "",
-        status: "Present"
-      })
-
-      if (onSuccess) {
-        onSuccess()
-      }
-
-    // eslint-disable-next-line no-unused-vars
-    } catch (err) {
-
-      setError("Failed to mark attendance")
-
-    } finally {
-
-      setLoading(false)
-
-    }
-
-  }
+    setForm({
+      employee_id: "",
+      date: "",
+      status: "Present",
+    });
+  };
 
   return (
+    <div className="bg-white shadow-lg rounded-xl p-8 max-w-7xl mx-auto">
 
-    <form
-      onSubmit={handleSubmit}
-      className="bg-white shadow rounded p-6 mb-6"
-    >
-
-      <h2 className="text-lg font-semibold mb-4">
-        Mark Attendance
+      <h2 className="text-2xl font-semibold text-gray-700 mb-6">
+        Mark Employee Attendance
       </h2>
 
-      {error && (
-        <p className="text-red-500 mb-3">
-          {error}
-        </p>
-      )}
+      <form onSubmit={handleSubmit}>
 
-      <div className="grid grid-cols-3 gap-4">
+        <div className="grid md:grid-cols-3 gap-5">
 
-        <input
-          type="text"
-          name="employee_id"
-          placeholder="Employee ID"
-          value={form.employee_id}
-          onChange={handleChange}
-          className="border p-2 rounded"
-          required
-        />
+          {/* Employee ID */}
+          <div className="flex flex-col">
+            <label className="text-sm text-gray-600 mb-1">
+              Employee ID
+            </label>
+            <input
+              name="employee_id"
+              placeholder="Enter employee ID"
+              value={form.employee_id}
+              onChange={handleChange}
+              className="border rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 outline-none"
+              required
+            />
+          </div>
 
-        <input
-          type="date"
-          name="date"
-          value={form.date}
-          onChange={handleChange}
-          className="border p-2 rounded"
-          required
-        />
+          {/* Date */}
+          <div className="flex flex-col">
+            <label className="text-sm text-gray-600 mb-1">
+              Date
+            </label>
+            <input
+              type="date"
+              name="date"
+              value={form.date}
+              onChange={handleChange}
+              className="border rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 outline-none"
+              required
+            />
+          </div>
 
-        <select
-          name="status"
-          value={form.status}
-          onChange={handleChange}
-          className="border p-2 rounded"
+          {/* Status */}
+          <div className="flex flex-col">
+            <label className="text-sm text-gray-600 mb-1">
+              Status
+            </label>
+            <select
+              name="status"
+              value={form.status}
+              onChange={handleChange}
+              className="border rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 outline-none"
+            >
+              <option>Present</option>
+              <option>Absent</option>
+            </select>
+          </div>
+
+        </div>
+
+        <button
+          className="mt-6 bg-blue-600 hover:bg-blue-700 text-white px-6 py-2.5 rounded-lg font-medium transition"
         >
+          Mark Attendance
+        </button>
 
-          <option value="Present">Present</option>
-          <option value="Absent">Absent</option>
-          <option value="Leave">Leave</option>
-
-        </select>
-
-      </div>
-
-      <button
-        type="submit"
-        disabled={loading}
-        className="mt-4 bg-blue-600 text-white px-4 py-2 rounded"
-      >
-
-        {loading ? "Saving..." : "Submit"}
-
-      </button>
-
-    </form>
-
-  )
-
+      </form>
+    </div>
+  );
 }
 
-export default AttendanceForm
+export default AttendanceForm;
